@@ -27,11 +27,11 @@ class ReporteApiController extends Controller
         $totalRecaudado = (clone $ventasQuery)->sum('total');
         $promedioVenta = $totalVentas > 0 ? round($totalRecaudado / $totalVentas, 2) : 0;
 
-        $devolucionesQuery = Devolucion::whereDate('fecha_solicitud', '>=', $desde)
-            ->whereDate('fecha_solicitud', '<=', $hasta);
+        $devolucionesQuery = Devolucion::whereDate('fecha', '>=', $desde)
+            ->whereDate('fecha', '<=', $hasta);
 
         $totalDevoluciones = (clone $devolucionesQuery)->count();
-        $totalDevuelto = (clone $devolucionesQuery)->where('estado', 'Aprobada')->sum('monto_devolucion');
+        $totalDevuelto = (clone $devolucionesQuery)->where('estado', 'Aceptada')->sum('total_devolucion');
 
         return response()->json([
             'success' => true,

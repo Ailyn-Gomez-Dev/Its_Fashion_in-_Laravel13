@@ -21,6 +21,7 @@ class ProfileUpdateRequest extends FormRequest
             'apellido' => ['nullable', 'string', 'max:100'],
             'name'     => ['nullable', 'string', 'max:200'],
             'telefono' => ['nullable', 'string', 'max:15'],
+            'avatar'   => ['nullable', 'string', 'max:50'],
             'email'    => [
                 'required',
                 'string',

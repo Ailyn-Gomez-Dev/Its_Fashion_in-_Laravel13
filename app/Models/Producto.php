@@ -34,11 +34,10 @@ class Producto extends Model
     /**
      * Accesor para obtener una URL válida y segura de la imagen.
      */
-    public function getImagenUrlAttribute(): string
+    public function getImagenUrlAttribute(): ?string
     {
         if (empty($this->imagen)) {
-            // Imagen por defecto estilizada de moda
-            return 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=600&q=80';
+            return null;
         }
 
         // Si ya es una URL completa o una cadena en Base64

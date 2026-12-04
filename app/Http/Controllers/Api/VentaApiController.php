@@ -93,6 +93,13 @@ class VentaApiController extends Controller
     {
         $user = $request->user();
 
+        if ((int)$user->rol_id === 3) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Acceso denegado. Como cliente solo puedes consultar tus compras y administrar tu perfil.',
+            ], 403);
+        }
+
         $request->validate([
             'metodo_pago' => ['required', 'in:Efectivo,Transferencia bancaria'],
             'items'       => ['required'], // Array u objeto JSON con productos

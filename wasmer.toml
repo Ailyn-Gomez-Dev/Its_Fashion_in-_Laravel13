@@ -1,13 +1,12 @@
 [package]
 name = "ailyn-gomez-dev/its-fashion"
-version = "0.1.4"
+version = "0.1.10"
 description = "Its Fashion Laravel Application"
 
 [dependencies]
 "php/php" = "=8.3.4"
 
 [fs]
-"/app/.env" = ".env"
 "/app/app" = "app"
 "/app/bootstrap" = "bootstrap"
 "/app/config" = "config"
@@ -17,8 +16,6 @@ description = "Its Fashion Laravel Application"
 "/app/routes" = "routes"
 "/app/storage" = "storage"
 "/app/vendor" = "vendor"
-"/app/artisan" = "artisan"
-"/app/composer.json" = "composer.json"
 "/app/public/storage" = "storage/app/public"
 
 [[command]]

@@ -154,8 +154,8 @@ class ClienteApiController extends Controller
         $cliente = User::where('rol_id', 3)->findOrFail($id);
 
         $devoluciones = \App\Models\Devolucion::with(['venta', 'detalles.producto'])
-            ->where('cliente_id', $cliente->id)
-            ->orderBy('fecha_solicitud', 'desc')
+            ->whereHas('venta', fn($q) => $q->where('cliente_id', $cliente->id))
+            ->orderBy('fecha', 'desc')
             ->paginate(15);
 
         return response()->json([

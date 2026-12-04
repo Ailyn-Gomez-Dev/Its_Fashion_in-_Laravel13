@@ -64,6 +64,7 @@ class AuthController extends Controller
                 'rol_id'    => $user->rol_id,
                 'rol'       => $user->rol?->descripcion ?? 'cliente',
                 'estado'    => $user->estado,
+                'avatar'    => $user->avatar,
             ],
         ], 201);
     }
@@ -136,6 +137,7 @@ class AuthController extends Controller
                 'rol_id'    => $user->rol_id,
                 'rol'       => $user->rol?->descripcion ?? 'cliente',
                 'estado'    => $user->estado,
+                'avatar'    => $user->avatar,
             ],
         ], 200);
     }
@@ -158,6 +160,7 @@ class AuthController extends Controller
                 'rol_id'    => $user->rol_id,
                 'rol'       => $user->rol?->descripcion ?? 'cliente',
                 'estado'    => $user->estado,
+                'avatar'    => $user->avatar,
             ],
         ]);
     }
@@ -174,6 +177,7 @@ class AuthController extends Controller
             'nombre'           => ['required', 'string', 'max:100'],
             'apellido'         => ['required', 'string', 'max:100'],
             'telefono'         => ['required', 'string', 'max:15'],
+            'avatar'           => ['nullable', 'string', 'max:50'],
             'current_password' => ['nullable', 'required_with:new_password', 'string'],
             'new_password'     => ['nullable', 'string', 'min:6', 'confirmed'],
         ], [
@@ -197,6 +201,9 @@ class AuthController extends Controller
         $user->nombre   = trim($validated['nombre']);
         $user->apellido = trim($validated['apellido']);
         $user->telefono = trim($validated['telefono']);
+        if (array_key_exists('avatar', $validated)) {
+            $user->avatar = !empty($validated['avatar']) ? trim($validated['avatar']) : null;
+        }
         $user->save();
 
         return response()->json([
@@ -211,6 +218,7 @@ class AuthController extends Controller
                 'rol_id'    => $user->rol_id,
                 'rol'       => $user->rol?->descripcion ?? 'cliente',
                 'estado'    => $user->estado,
+                'avatar'    => $user->avatar,
             ],
         ]);
     }

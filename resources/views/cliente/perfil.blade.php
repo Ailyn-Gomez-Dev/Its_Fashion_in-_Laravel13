@@ -1,4 +1,17 @@
-@extends('layouts.sidebarcliente')
+@php
+    $rolId = (int) auth()->user()->rol_id;
+    $layout = match ($rolId) {
+        1 => 'layouts.sidebaradmin',
+        2 => 'layouts.sidebarempleado',
+        default => 'layouts.sidebarcliente',
+    };
+    $rolEtiqueta = match ($rolId) {
+        1 => 'Administrador',
+        2 => 'Vendedor / Cajero',
+        default => 'Cliente Preferencial',
+    };
+@endphp
+@extends($layout)
 
 @section('titulo', 'Mi Perfil')
 
@@ -35,6 +48,18 @@
         </div>
     @endif
 
+    @if (session('status') === 'avatar-updated')
+        <div class="mb-6 p-4 bg-blue-50 border border-blue-100 text-blue-800 rounded-2xl flex items-center gap-3 text-sm shadow-sm">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600">
+                <i class="fas fa-smile-beam"></i>
+            </div>
+            <div>
+                <p class="font-semibold">¡Avatar Actualizado!</p>
+                <p class="text-xs text-blue-600/90 font-light">Tu nuevo avatar ya está visible en toda la plataforma.</p>
+            </div>
+        </div>
+    @endif
+
     @if (session('status') === 'password-updated')
         <div class="mb-6 p-4 bg-emerald-50 border border-emerald-100 text-emerald-800 rounded-2xl flex items-center gap-3 text-sm shadow-sm transition-all duration-300">
             <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600">
@@ -54,13 +79,23 @@
             <div class="bg-white rounded-[2rem] border border-slate-100 p-8 text-center shadow-sm relative overflow-hidden">
                 <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-600 to-indigo-600"></div>
                 
-                <div class="w-24 h-24 bg-gradient-to-tr from-blue-600 to-blue-400 rounded-3xl flex items-center justify-center text-3xl font-bold text-white mx-auto mb-4 shadow-lg shadow-blue-500/20 border-4 border-white">
-                    {{ strtoupper(substr(auth()->user()->nombre, 0, 1) . substr(auth()->user()->apellido, 0, 1)) }}
+                <div class="relative inline-block mx-auto mb-4">
+                    <button type="button" onclick="openAvatarModal()" class="group relative rounded-full focus:outline-none">
+                        <x-user-avatar :user="auth()->user()" :size="96" class="border-4 border-white shadow-lg shadow-blue-500/20" />
+                        <span class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center border-2 border-white shadow group-hover:scale-110 transition">
+                            <i class="fas fa-camera text-xs"></i>
+                        </span>
+                    </button>
+                </div>
+                <div class="mb-2">
+                    <button type="button" onclick="openAvatarModal()" class="text-xs font-semibold text-blue-600 hover:underline">
+                        Cambiar Avatar (40 opciones)
+                    </button>
                 </div>
                 
                 <h3 class="text-lg font-bold text-slate-800 font-serif">{{ auth()->user()->nombre }} {{ auth()->user()->apellido }}</h3>
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full mt-2 border border-blue-100">
-                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Cliente Preferencial
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> {{ $rolEtiqueta }}
                 </span>
 
                 <hr class="my-6 border-slate-100">
@@ -203,7 +238,58 @@
     </div>
 </div>
 
+<!-- Modal Selector de 40 Avatares -->
+<div id="avatar-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden scale-up max-h-[88vh] flex flex-col">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+            <div>
+                <h3 class="font-serif font-bold text-lg text-slate-800">Elige tu Avatar</h3>
+                <p class="text-xs text-slate-500">Haz clic en cualquiera de las 40 opciones para guardarlo al instante</p>
+            </div>
+            <button type="button" onclick="closeAvatarModal()" class="w-9 h-9 rounded-full bg-slate-200/70 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto">
+            <form id="avatar-picker-form" method="POST" action="{{ route('profile.avatar') }}">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="avatar" id="selected-avatar-input" value="{{ auth()->user()->avatar }}">
+                <div class="grid grid-cols-5 sm:grid-cols-8 gap-3 justify-items-center">
+                    @for ($i = 0; $i < 40; $i++)
+                        @php $aKey = 'avatar_' . $i; $isSel = auth()->user()->avatar === $aKey; @endphp
+                        <button type="button"
+                                onclick="selectAvatar('{{ $aKey }}')"
+                                class="p-1 rounded-full transition-all duration-150 hover:scale-110 focus:outline-none {{ $isSel ? 'ring-4 ring-blue-500 shadow-lg' : 'ring-1 ring-slate-200 hover:ring-blue-300' }}">
+                            <x-user-avatar :avatar="$aKey" :size="56" />
+                        </button>
+                    @endfor
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
+    function openAvatarModal() {
+        document.getElementById('avatar-modal').classList.remove('hidden');
+    }
+
+    function closeAvatarModal() {
+        document.getElementById('avatar-modal').classList.add('hidden');
+    }
+
+    function selectAvatar(key) {
+        document.getElementById('selected-avatar-input').value = key;
+        document.getElementById('avatar-picker-form').submit();
+    }
+
+    document.getElementById('avatar-modal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeAvatarModal();
+        }
+    });
+
     function openPasswordModal() {
         document.getElementById('password-modal').classList.remove('hidden');
     }

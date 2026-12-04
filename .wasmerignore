@@ -1,0 +1,10 @@
+.git
+node_modules
+Documentacion
+tests
+.vscode
+public/AdminLTE-3.2.0/docs
+public/AdminLTE-3.2.0/pages
+public/AdminLTE-3.2.0/build
+public/AdminLTE-3.2.0/.github
+storage/logs

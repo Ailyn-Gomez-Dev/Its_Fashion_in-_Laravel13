@@ -132,15 +132,12 @@
 
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" data-toggle="dropdown" href="#">
-                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-bold"
-                              style="width:32px;height:32px;font-size:13px;">
-                            {{ strtoupper(substr(auth()->user()->nombre, 0, 1) . substr(auth()->user()->apellido, 0, 1)) }}
-                        </span>
+                        <x-user-avatar :user="auth()->user()" :size="32" />
                         {{ auth()->user()->nombre }}
                     </a>
                     <div class="dropdown-menu dropdown-menu-right">
                         <a href="{{ route('profile.edit') }}" class="dropdown-item">
-                            <i class="fas fa-user-circle mr-2"></i> Mi Perfil
+                            <i class="fas fa-user-circle mr-2 text-primary"></i> Mi Perfil y Avatar
                         </a>
                         <div class="dropdown-divider"></div>
                         <a href="#" class="dropdown-item" onclick="event.preventDefault(); document.getElementById('logout-form-cli').submit();">

@@ -19,15 +19,25 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
-        $user = $request->user();
-        if ($user->rol_id === 3) {
-            return view('cliente.perfil', [
-                'user' => $user,
-            ]);
-        }
-        return view('profile.edit', [
-            'user' => $user,
+        return view('cliente.perfil', [
+            'user' => $request->user(),
         ]);
+    }
+
+    /**
+     * Actualizar rápidamente el avatar del usuario autenticado.
+     */
+    public function updateAvatar(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'avatar' => ['required', 'string', 'max:50'],
+        ]);
+
+        $user = $request->user();
+        $user->avatar = trim($validated['avatar']);
+        $user->save();
+
+        return Redirect::route('profile.edit')->with('status', 'avatar-updated');
     }
 
     /**
@@ -53,6 +63,9 @@ class ProfileController extends Controller
 
         if (array_key_exists('telefono', $validated)) {
             $user->telefono = trim($validated['telefono'] ?? '');
+        }
+        if (array_key_exists('avatar', $validated) && !empty($validated['avatar'])) {
+            $user->avatar = trim($validated['avatar']);
         }
 
         $user->email = trim($validated['email']);

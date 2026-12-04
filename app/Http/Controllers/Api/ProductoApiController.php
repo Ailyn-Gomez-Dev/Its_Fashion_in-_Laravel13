@@ -174,7 +174,7 @@ class ProductoApiController extends Controller
             'color'         => ['required', 'string', 'max:30'],
             'estado'        => ['nullable', Rule::in(['Activo', 'Inactivo'])],
             'categoria_id'  => ['required', 'exists:categorias,id'],
-            'imagen'        => ['nullable', 'string', 'max:500'],
+            'imagen'        => ['nullable', 'string'],
             'imagen_file'   => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'image_url'     => ['nullable', 'url', 'max:2048'],
         ], [
@@ -212,6 +212,8 @@ class ProductoApiController extends Controller
                 $imagen = trim($request->image_url);
             } elseif ($request->filled('imagen')) {
                 $imagen = trim($request->imagen);
+            } elseif ($request->exists('imagen') && $request->imagen === '') {
+                $imagen = null;
             }
 
             $nuevo = Producto::create([
@@ -281,7 +283,7 @@ class ProductoApiController extends Controller
             'color'         => ['required', 'string', 'max:30'],
             'estado'        => ['nullable', Rule::in(['Activo', 'Inactivo'])],
             'categoria_id'  => ['required', 'exists:categorias,id'],
-            'imagen'        => ['nullable', 'string', 'max:500'],
+            'imagen'        => ['nullable', 'string'],
             'imagen_file'   => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'image_url'     => ['nullable', 'url', 'max:2048'],
         ], [
@@ -309,6 +311,8 @@ class ProductoApiController extends Controller
                 $imagen = trim($request->image_url);
             } elseif ($request->filled('imagen')) {
                 $imagen = trim($request->imagen);
+            } elseif ($request->exists('imagen') && $request->imagen === '') {
+                $imagen = null;
             }
 
             $product->update([

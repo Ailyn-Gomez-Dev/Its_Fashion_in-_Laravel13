@@ -132,13 +132,14 @@
 
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" data-toggle="dropdown" href="#">
-                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-bold"
-                              style="width:32px;height:32px;font-size:13px;">
-                            {{ strtoupper(substr(auth()->user()->nombre, 0, 1) . substr(auth()->user()->apellido, 0, 1)) }}
-                        </span>
+                        <x-user-avatar :user="auth()->user()" :size="32" />
                         {{ auth()->user()->nombre }}
                     </a>
                     <div class="dropdown-menu dropdown-menu-right">
+                        <a href="{{ route('profile.edit') }}" class="dropdown-item">
+                            <i class="fas fa-user-circle mr-2 text-primary"></i> Mi Perfil y Avatar
+                        </a>
+                        <div class="dropdown-divider"></div>
                         <a href="#" class="dropdown-item" onclick="event.preventDefault(); document.getElementById('logout-form-emp').submit();">
                             <i class="fas fa-sign-out-alt mr-2"></i> Cerrar Sesión
                         </a>
@@ -204,6 +205,14 @@
                             <a href="{{ route('proveedores.index') }}" class="nav-link {{ request()->routeIs('proveedores.*') ? 'active' : '' }}">
                                 <i class="nav-icon fas fa-truck-loading"></i>
                                 <p>Proveedores</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-header">Mi Cuenta</li>
+                        <li class="nav-item">
+                            <a href="{{ route('profile.edit') }}" class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-user-circle"></i>
+                                <p>Mi Perfil y Avatar</p>
                             </a>
                         </li>
 

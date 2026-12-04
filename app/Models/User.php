@@ -28,6 +28,7 @@ class User extends Authenticatable
         'rol_id',
         'puede_operar_caja',
         'estado',
+        'avatar',
         'fecha_registro',
     ];
 
